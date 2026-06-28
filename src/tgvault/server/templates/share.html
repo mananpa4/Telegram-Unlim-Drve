@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Shared file · TgVault</title>
+<link rel="stylesheet" href="/static/app.css"/>
+</head>
+<body>
+<header class="topbar"><div class="brand">☁️ TgVault <span class="aio">AIO</span></div></header>
+<section class="card centered" id="box">
+  <h2 id="title">Shared file</h2>
+  <p id="meta" class="muted"></p>
+  <div id="pwBox" class="hidden">
+    <input id="sharePw" type="password" placeholder="share password"/>
+  </div>
+  <div id="encBox" class="hidden">
+    <input id="encPw" type="password" placeholder="file decryption password"/>
+  </div>
+  <button id="dlBtn">⬇ Download</button>
+  <video id="player" controls class="hidden" style="max-width:100%;border-radius:10px;margin-top:10px"></video>
+  <p id="msg" class="error"></p>
+</section>
+<script>
+const token = "{{ token }}";
+const $ = (id) => document.getElementById(id);
+function qp() {
+  const p = new URLSearchParams();
+  if ($("sharePw").value) p.set("password", $("sharePw").value);
+  if ($("encPw").value) p.set("pw", $("encPw").value);
+  return p.toString();
+}
+async function loadInfo(pw) {
+  const u = "/api/shares/" + token + "/info" + (pw ? "?password=" + encodeURIComponent(pw) : "");
+  const r = await fetch(u);
+  if (r.status === 401) { $("pwBox").classList.remove("hidden"); $("msg").textContent = "This file is password protected."; return; }
+  if (!r.ok) { $("msg").textContent = "Share unavailable or expired."; $("dlBtn").disabled = true; return; }
+  const info = await r.json();
+  $("title").textContent = info.name || "Shared file";
+  $("meta").textContent = (info.size ? (info.size/1048576).toFixed(2) + " MB" : "") + (info.encrypted ? " · 🔒 encrypted" : "");
+  if (info.encrypted) $("encBox").classList.remove("hidden");
+  $("msg").textContent = "";
+  const isMedia = /^(video|audio)/.test(info.mime_type || "") || /\.(mp4|webm|mp3|m4a)$/i.test(info.name||"");
+  if (isMedia) {
+    const v = $("player"); v.classList.remove("hidden");
+    v.src = "/api/shares/" + token + "/stream?" + qp();
+  }
+}
+$("dlBtn").onclick = () => { window.location = "/api/shares/" + token + "/download?" + qp(); };
+$("sharePw").oninput = () => loadInfo($("sharePw").value);
+loadInfo("");
+</script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+services:
+  tgvault:
+    build: .
+    container_name: tgvault-aio
+    restart: unless-stopped
+    ports:
+      - "${TGVAULT_PORT:-8000}:8000"
+    env_file:
+      - .env
+    environment:
+      TGVAULT_DB_URL: sqlite:////data/tgvault.db
+    volumes:
+      - tgvault-data:/data
+
+  # Optional: Postgres index instead of SQLite.
+  # Set TGVAULT_DB_URL=postgresql+psycopg://tgvault:tgvault@db:5432/tgvault in .env
+  # db:
+  #   image: postgres:16-alpine
+  #   environment:
+  #     POSTGRES_USER: tgvault
+  #     POSTGRES_PASSWORD: tgvault
+  #     POSTGRES_DB: tgvault
+  #   volumes:
+  #     - tgvault-db:/var/lib/postgresql/data
+
+volumes:
+  tgvault-data:
+  # tgvault-db:

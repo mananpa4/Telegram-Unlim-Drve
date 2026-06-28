@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>TgVault AIO</title>
+<link rel="stylesheet" href="/static/app.css"/>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">☁️ TgVault <span class="aio">AIO</span></div>
+    <div class="spacer"></div>
+    <select id="storageSelect" class="hidden"></select>
+    <button id="newStorageBtn" class="ghost hidden">+ Storage</button>
+    <span id="userBadge" class="badge hidden"></span>
+    <button id="logoutBtn" class="ghost hidden">Logout</button>
+  </header>
+
+  <!-- AUTH -->
+  <section id="authView" class="card centered">
+    <h2 id="authTitle">Sign in</h2>
+    <input id="authUser" placeholder="username" autocomplete="username"/>
+    <input id="authPass" type="password" placeholder="password" autocomplete="current-password"/>
+    <button id="authSubmit">Sign in</button>
+    <p class="muted">No account? <a href="#" id="toggleAuth">Create one</a></p>
+    <p id="authMsg" class="error"></p>
+  </section>
+
+  <!-- TELEGRAM LINK -->
+  <section id="tgView" class="card centered hidden">
+    <h2>Link your Telegram</h2>
+    <p class="muted">Get API ID/Hash at <a href="https://my.telegram.org" target="_blank">my.telegram.org</a></p>
+    <div id="tgStep1">
+      <input id="tgApiId" placeholder="API ID"/>
+      <input id="tgApiHash" placeholder="API Hash"/>
+      <input id="tgPhone" placeholder="+1234567890"/>
+      <button id="tgSendCode">Send code</button>
+    </div>
+    <div id="tgStep2" class="hidden">
+      <input id="tgCode" placeholder="login code"/>
+      <input id="tgPwd" type="password" placeholder="2FA password (if any)"/>
+      <button id="tgVerify">Verify</button>
+    </div>
+    <p id="tgMsg" class="error"></p>
+  </section>
+
+  <!-- DRIVE -->
+  <section id="driveView" class="hidden">
+    <div class="toolbar">
+      <label class="upload-btn">⬆ Upload
+        <input type="file" id="fileInput" multiple hidden/>
+      </label>
+      <input id="encPw" type="password" placeholder="encryption password (optional)" class="enc"/>
+      <input id="searchBox" placeholder="🔍 search"/>
+      <button id="revalidateBtn" class="ghost">↻ Revalidate</button>
+    </div>
+    <div id="uploadProgress"></div>
+    <table class="files">
+      <thead><tr><th>Name</th><th>Size</th><th>Type</th><th>Actions</th></tr></thead>
+      <tbody id="fileRows"></tbody>
+    </table>
+    <p id="emptyMsg" class="muted hidden">No files yet. Upload something!</p>
+  </section>
+</div>
+
+<!-- PLAYER MODAL -->
+<div id="playerModal" class="modal hidden">
+  <div class="modal-body">
+    <button class="close" id="closePlayer">✕</button>
+    <video id="player" controls autoplay></video>
+    <audio id="audioPlayer" controls class="hidden"></audio>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
